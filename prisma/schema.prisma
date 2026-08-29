@@ -1,0 +1,172 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Friendship {
+  id          String   @id @default(uuid())
+  requesterId String
+  recipientId String
+  status      String   @default("Pending")
+  createdAt   DateTime @default(now())
+  acceptedAt  DateTime @default(now())
+  recipient   User     @relation("Friend_Received", fields: [recipientId], references: [id], onDelete: Cascade)
+  requester   User     @relation("Friend_Initiated", fields: [requesterId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, recipientId])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  createdAt DateTime @default(now())
+  message   String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id                           String            @id @unique
+  name                         String
+  email                        String            @unique
+  solvedProblems               String[]          @default([])
+  acceptedEasy                 Int               @default(0)
+  acceptedMedium               Int               @default(0)
+  acceptedHard                 Int               @default(0)
+  totalEasy                    Int               @default(0)
+  totalMedium                  Int               @default(0)
+  totalHard                    Int               @default(0)
+  totalSubmissions             Int               @default(0)
+  acceptedSubmissions          Int               @default(0)
+  duplicateAcceptedEasy        Int               @default(0)
+  duplicateAcceptedMedium      Int               @default(0)
+  duplicateAcceptedHard        Int               @default(0)
+  duplicateTotalEasy           Int               @default(0)
+  duplicateTotalMedium         Int               @default(0)
+  duplicateTotalHard           Int               @default(0)
+  duplicateTotalSubmissions    Int               @default(0)
+  duplicateAcceptedSubmissions Int               @default(0)
+  points                       Int               @default(0)
+  currentStreak                Int               @default(0)
+  maxStreak                    Int               @default(0)
+  activeDays                   Int               @default(0)
+  image                        String
+  bio                          String?
+  location                     String?
+  skills                       String[]          @default([])
+  socialHandles                String[]
+  personalProjects             String[]
+  portfolioLink                String?
+  Role                         String?
+  createdAt                    DateTime          @default(now())
+  education                    String?
+  dailyActivity                DailyActivity[]
+  dislikes                     Dislike[]
+  friendsReceived              Friendship[]      @relation("Friend_Received")
+  friendsInitiated             Friendship[]      @relation("Friend_Initiated")
+  likes                        Like[]
+  monthlyActivity              MonthlyActivity[]
+  notifications                Notification[]
+  submissions                  Submission[]
+}
+
+model MonthlyActivity {
+  userId        String
+  date          DateTime
+  dailyActivity DailyActivity[]
+  user          User            @relation(fields: [userId], references: [id])
+
+  @@id([userId, date], name: "userId_date")
+}
+
+model DailyActivity {
+  userId              String
+  date                DateTime
+  totalSubmissions    Int             @default(0)
+  acceptedSubmissions Int             @default(0)
+  month               DateTime
+  user                User            @relation(fields: [userId], references: [id])
+  monthlyActivity     MonthlyActivity @relation(fields: [userId, month], references: [userId, date], onDelete: Cascade)
+  submissions         Submission[]
+
+  @@id([userId, date], name: "userId_date")
+}
+
+model Like {
+  userId     String
+  problemURL String
+  problem    Problem @relation(fields: [problemURL], references: [problemURL], onDelete: Cascade)
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, problemURL], name: "userId_problemURL")
+}
+
+model Dislike {
+  userId     String
+  problemURL String
+  problem    Problem @relation(fields: [problemURL], references: [problemURL], onDelete: Cascade)
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, problemURL], name: "userId_problemURL")
+}
+
+model Problem {
+  id                  String       @unique @default(uuid())
+  description         String[]
+  topics              String[]     @default([])
+  companies           String[]     @default([])
+  totalSubmissions    Int          @default(0)
+  acceptedSubmissions Int          @default(0)
+  boilerPlates        String[]
+  hints               String[]     @default([])
+  difficulty          String
+  frequency           Int          @default(0)
+  title               String       @unique
+  problemURL          String       @unique
+  imgSrc              String?
+  problemNumber       Int          @unique
+  dislikes            Dislike[]
+  examples            Example[]
+  likes               Like[]
+  submissions         Submission[]
+}
+
+model Example {
+  id          String   @unique @default(uuid())
+  input       String[]
+  output      String
+  explanation String[] @default([])
+  imgSrc      String?
+  problemId   String
+  problem     Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+}
+
+model Submission {
+  id            String        @unique @default(uuid())
+  submittedAt   DateTime      @default(now())
+  status        String        @default("pending")
+  userId        String
+  problemURL    String
+  code          String
+  language      String
+  today         DateTime
+  problem       Problem       @relation(fields: [problemURL], references: [problemURL], onDelete: Cascade)
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dailyActivity DailyActivity @relation(fields: [userId, today], references: [userId, date], onDelete: Cascade)
+
+  @@index([userId, today])
+}
+
+model Feedback {
+  id          String   @unique @default(uuid())
+  createdAt   DateTime @default(now())
+  firstName   String
+  lastName    String
+  email       String
+  phoneNumber String
+  message     String
+  services    String[] @default([])
+}
