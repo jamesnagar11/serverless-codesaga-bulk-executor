@@ -4,8 +4,8 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "build": "bun build ./src/index.ts --outdir ./dist --target bun",
-    "start": "bun ./dist/index.js"
+    "build": "bun build ./src/server.ts --outdir ./dist --target bun",
+    "start": "bun ./dist/server.js"
   },
   "devDependencies": {
     "@types/bun": "latest",
@@ -20,7 +20,9 @@
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "7.10.0",
+    "@types/express": "^5.0.6",
     "dotenv": "^17.4.2",
+    "express": "^5.2.1",
     "pg": "^8.23.0",
     "redis": "^6.2.1"
   }

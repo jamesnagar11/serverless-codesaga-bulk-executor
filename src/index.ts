@@ -10,7 +10,7 @@ interface JobType {
 
 const consumer_id = Bun.randomUUIDv7();
 
-async function startWorker() {
+export async function startWorker() {
     try {
         await subscriber.connect();
         setInterval(() => { subscriber.ping().catch(console.error) }, 60000);
@@ -94,5 +94,3 @@ async function startWorker() {
         console.log(`Worker failed to start : ${error}`);
     }
 }
-
-startWorker();
