@@ -3,6 +3,10 @@ import { startWorker } from '.';
 
 const app = express();
 
+app.get('/health', (_req, res) => {
+    res.send('Healthy');
+})
+
 async function main() {
     startWorker();
 
